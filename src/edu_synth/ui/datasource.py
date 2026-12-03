@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import hashlib
-import io
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 import pandas as pd
 import streamlit as st
+
+from edu_synth.core.io import UnreadableFileError, read_table
 
 if TYPE_CHECKING:
     from edu_synth.core.synthesize import ColumnHint
@@ -60,9 +61,8 @@ def upload_key(name: str, data: bytes) -> str:
 
 
 @st.cache_data
-def _load_file(name: str, data: bytes) -> pd.DataFrame:
-    buf = io.BytesIO(data)
-    return pd.read_parquet(buf) if name.endswith(".parquet") else pd.read_csv(buf)
+def _load_file(data: bytes) -> pd.DataFrame:
+    return read_table(data)
 
 
 @st.cache_data
@@ -105,7 +105,7 @@ def render() -> DataSource | None:
 
         uploaded = st.file_uploader(
             "Sleep een bestand hierheen of klik om te bladeren",
-            type=["csv", "parquet"],
+            type=["csv", "tsv", "txt", "xlsx", "numbers", "parquet"],
             label_visibility="collapsed",
             disabled=not consent,
         )
@@ -113,7 +113,12 @@ def render() -> DataSource | None:
             st.caption("Bevestig eerst de toestemming hierboven om te uploaden.")
             return None
         if not uploaded:
-            st.info("Upload een CSV- of Parquet-bestand om te beginnen.")
+            st.info("Upload een CSV-, Excel-, Numbers- of Parquet-bestand om te beginnen.")
+            return None
+        try:
+            df = _load_file(uploaded.getvalue())
+        except UnreadableFileError as exc:
+            st.error(str(exc))
             return None
 
         # Wis "all accepted" state als een nieuw bestand geladen wordt
@@ -126,7 +131,7 @@ def render() -> DataSource | None:
             st.session_state["_datasource_file_key"] = new_key
 
         return DataSource(
-            df=_load_file(uploaded.name, uploaded.getvalue()),
+            df=df,
             demo_meta=None,
             file_key=new_key,
             label=uploaded.name,

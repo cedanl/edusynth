@@ -5,7 +5,7 @@
 edu-synth is een open-source CEDA/Npuls Streamlit-applicatie die [SDV (Synthetic Data Vault)](https://github.com/sdv-dev/SDV) toegankelijk maakt voor data-analisten bij Nederlandse hogeronderwijsinstellingen. Gebruikers uploaden een dataset, genereren een synthetische versie en bekijken statistische validatierapporten — zonder SDV zelf te hoeven configureren.
 
 **Kernfunctionaliteit:**
-- Databestand uploaden (CSV/Parquet) via de Streamlit-app
+- Databestand uploaden (CSV, Excel, Numbers, Parquet) via de Streamlit-app
 - Kolomtypes automatisch detecteren, handmatig bijstellen
 - Synthetische data genereren via SDV GaussianCopulaSynthesizer
 - Statistische validatie tonen (TV-afstand, Wasserstein) met distributieplots
@@ -62,6 +62,7 @@ src/edu_synth/
 ├── app.py            # Streamlit-app — primaire interface, dunne orchestrator
 ├── cli.py            # dun — app-launcher + batchcommando's
 ├── core/
+│   ├── io.py         # read_table(): elk databestand inlezen, formaat herkend aan inhoud
 │   ├── synthesize.py # fit() en sample(), tabulair en longitudinaal
 │   ├── validate.py   # evaluate() → Report, privacy (DCR/NNDR), correlaties, tijdsgedrag
 │   └── report_pdf.py # PDF-export van het validatierapport
