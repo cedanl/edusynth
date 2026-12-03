@@ -9,9 +9,6 @@ build/
 .pytest_cache/
 .mypy_cache/
 
-# uv
-uv.lock
-
 # Data — nooit echte of grote datasets committen
 data/*
 !data/.gitkeep
