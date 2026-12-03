@@ -110,9 +110,12 @@ def _cmd_validate(args: argparse.Namespace) -> None:
 
 
 def _read(path: Path) -> pd.DataFrame:
-    from edu_synth.core.io import read_table
+    from edu_synth.core.io import UnreadableFileError, read_table
 
-    return read_table(path)
+    try:
+        return read_table(path)
+    except UnreadableFileError as exc:
+        sys.exit(f"{path}: {exc}")
 
 
 def _write(df: pd.DataFrame, path: Path) -> None:
