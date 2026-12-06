@@ -110,11 +110,12 @@ def _cmd_validate(args: argparse.Namespace) -> None:
 
 
 def _read(path: Path) -> pd.DataFrame:
-    import pandas as pd
+    from edu_synth.core.io import UnreadableFileError, read_table
 
-    if path.suffix == ".parquet":
-        return pd.read_parquet(path)
-    return pd.read_csv(path)
+    try:
+        return read_table(path)
+    except UnreadableFileError as exc:
+        sys.exit(f"{path}: {exc}")
 
 
 def _write(df: pd.DataFrame, path: Path) -> None:
